@@ -7,9 +7,9 @@ terraform {
   }
 
   backend "s3" {
-    bucket = "amarri-tf-state"
+    bucket = "amarri-tf-state-920357261813-us-east-2-an"
     key    = "hpp-k8s.tfstate"
-    region = "us-west-1"
+    region = "us-east-2"
   }
 }
 

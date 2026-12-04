@@ -15,7 +15,7 @@ spec:
     spec:
       initContainers:
         - name: prisma-migrate
-          image: techwmarcus/hpp-api:v1
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
           workingDir: /app
           command:
             - npx
@@ -24,11 +24,16 @@ spec:
             - deploy
             - --schema
             - services/api/prisma/schema.prisma
+          volumeMounts:
+            - name: efs-volume
+              mountPath: /app/services/api/prisma/migrations
+            - name: hpp-pvc
+              mountPath: /app/services/api/prisma/migrationss
           envFrom:
             - secretRef:
                 name: hpp-secrets
         - name: prisma-seed
-          image: techwmarcus/hpp-api:v1
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
           workingDir: /app/services/api
           command:
             - node
@@ -39,7 +44,7 @@ spec:
 
       containers:
         - name: backend
-          image: techwmarcus/hpp-api:v1
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
           ports:
             - name: metrics 
               containerPort: 9090
@@ -48,8 +53,13 @@ spec:
           envFrom:
             - secretRef:
                 name: hpp-secrets
-
-              
+      volumes:
+        - name: efs-volume
+          persistentVolumeClaim:
+            claimName: hpp-pvc
+        - name: hpp-pvc
+          persistentVolumeClaim:
+            claimName: hpp-pvcc
 ---
 apiVersion: v1
 kind: Service
@@ -84,3 +94,28 @@ spec:
     - port: metrics          # <-- Must match spec.ports[].name in the Service
       path: /metrics
       interval: 15s
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: ebs-sc
+provisioner: ebs.csi.aws.com
+volumeBindingMode: Immediate
+reclaimPolicy: Delete
+allowVolumeExpansion: true
+parameters:
+  type: gp3
+  encrypted: "true"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hpp-pvcc
+  namespace: prod
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: ebs-sc

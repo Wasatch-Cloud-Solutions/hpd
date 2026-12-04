@@ -5,6 +5,10 @@ data "aws_db_instance" "ou" {
   }
 }
 
+data "aws_efs_file_system" "app_fs" {
+  creation_token = "eks-shared-storage"
+}
+
 resource "kubernetes_secret" "app" {
   metadata {
     name      = "hpp-secrets"
@@ -31,5 +35,45 @@ output "db_endpoint" {
 resource "kubernetes_namespace" "prod"  {
   metadata {
     name = "prod"
+  }
+}
+
+resource "kubernetes_persistent_volume_claim" "app" {
+  metadata {
+    name      = "hpp-pvc"
+    namespace = kubernetes_namespace.prod.metadata[0].name
+  }
+
+  spec {
+    access_modes = ["ReadWriteOnce"]
+
+    resources {
+      requests = {
+        storage = "1Gi"
+      }
+    }
+  }
+}
+
+resource "kubernetes_persistent_volume" "app" {
+  metadata {
+    name = "hpp-pv"
+  }
+
+  spec {
+    capacity = {
+      storage = "2Gi"
+    }
+
+    access_modes = ["ReadWriteOnce"]
+
+    persistent_volume_reclaim_policy = "Retain"
+
+    persistent_volume_source {
+      csi {
+        driver = "efs.csi.aws.com"
+        volume_handle = data.aws_efs_file_system.app_fs.id
+      }
+    }
   }
 }

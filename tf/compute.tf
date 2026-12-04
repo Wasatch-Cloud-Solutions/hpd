@@ -11,13 +11,13 @@ module "kube" {
 
 resource "aws_eks_access_entry" "admin" {
   cluster_name  = module.kube.cluster_name
-  principal_arn = "arn:aws:iam::716563790644:user/admin"
+  principal_arn = "arn:aws:iam::920357261813:user/admin"
   type          = "STANDARD"
 }
 
 resource "aws_eks_access_policy_association" "admin" {
   cluster_name  = module.kube.cluster_name
-  principal_arn = "arn:aws:iam::716563790644:user/admin"
+  principal_arn = "arn:aws:iam::920357261813:user/admin"
 
   policy_arn = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
 
@@ -28,24 +28,6 @@ resource "aws_eks_access_policy_association" "admin" {
   depends_on = [aws_eks_access_entry.admin]
 }
 
-resource "aws_eks_access_entry" "admin1" {
-  cluster_name  = module.kube.cluster_name
-  principal_arn = "arn:aws:iam::716563790644:role/git-ops"
-  type          = "STANDARD"
-}
-
-resource "aws_eks_access_policy_association" "admin1" {
-  cluster_name  = module.kube.cluster_name
-  principal_arn = "arn:aws:iam::716563790644:role/git-ops"
-
-  policy_arn = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
-
-  access_scope {
-    type = "cluster"
-  }
-
-  depends_on = [aws_eks_access_entry.admin1]
-}
 
 ############
 # DATABASE 
@@ -85,4 +67,8 @@ resource "aws_db_subnet_group" "default" {
 }
 output "db-subnet-group" {
   value = aws_db_subnet_group.default.name
+}
+
+resource "aws_efs_file_system" "app_fs" {
+  creation_token = "eks-shared-storage"
 }

@@ -1,0 +1,9 @@
+frontend:
+  image:
+    repository: techwmarcus/hpp-frontend
+    tag: v1
+
+backend:
+  image:
+    repository: techwmarcus/hpp-api
+    tag: v1

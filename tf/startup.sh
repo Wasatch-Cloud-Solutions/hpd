@@ -1,6 +1,6 @@
 #!/bin/bash
 
-aws eks update-kubeconfig --name hidden-peak --region us-west-1
+aws eks update-kubeconfig --name hidden-peak --region us-east-2
 kubectl create namespace prod
 kubectl create namespace monitoring
 kubectl create namespace argocd

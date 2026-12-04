@@ -7,13 +7,17 @@ terraform {
   }
 
   backend "s3" {
-    bucket = "amarri-tf-state"
+    bucket = "amarri-tf-state-920357261813-us-east-2-an"
     key    = "hpp.tfstate"
-    region = "us-west-1"
+    region = "us-east-2"
   }
 }
 
 data "aws_region" "current" {}
+
+provider "aws" {
+  region = "us-east-2"
+}
 
 ################
 # Kubernetes Provider

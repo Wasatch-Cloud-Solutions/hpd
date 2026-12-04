@@ -3,6 +3,7 @@ node_modules/
 .env.*
 !.env.example
 dist/
+kube/
 .expo/
 coverage/
 *.log
@@ -10,4 +11,4 @@ coverage/
 .terraform*
 .terraform.*
 .terraform.lock.hcl
-./tf/.terraform.lock.hcl
+./tf.terraform.lock.hcl
