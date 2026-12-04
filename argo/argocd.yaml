@@ -8,7 +8,7 @@ spec:
   source: 
     repoURL: https://github.com/Wasatch-Cloud-Solutions/hpd.git
     targetRevision: main
-    path: kube
+    path: hpp
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: prod
