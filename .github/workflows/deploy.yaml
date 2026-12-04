@@ -27,7 +27,8 @@ jobs:
       - name: Set up kubectl
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          assume-role:  ${{ secrets.AWS_ASSUME_ROLE }}
+          role-to-assume:  ${{ secrets.AWS_ASSUME_ROLE }}
+          region: us-east-2
 
       - name: terraform setup
         uses: hashicorp/setup-terraform@v3  
