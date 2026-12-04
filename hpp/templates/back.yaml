@@ -25,8 +25,6 @@ spec:
             - --schema
             - services/api/prisma/schema.prisma
           volumeMounts:
-            - name: efs-volume
-              mountPath: /app/services/api/prisma/migrations
             - name: hpp-pvc
               mountPath: /app/services/api/prisma/migrationss
           envFrom:
@@ -54,9 +52,6 @@ spec:
             - secretRef:
                 name: hpp-secrets
       volumes:
-        - name: efs-volume
-          persistentVolumeClaim:
-            claimName: hpp-pvc
         - name: hpp-pvc
           persistentVolumeClaim:
             claimName: hpp-pvcc
@@ -91,7 +86,7 @@ spec:
     matchLabels:
       app: backend
   endpoints:
-    - port: metrics          # <-- Must match spec.ports[].name in the Service
+    - port: metrics          
       path: /metrics
       interval: 15s
 ---
@@ -117,5 +112,5 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 1Gi
+      storage: 20Gi
   storageClassName: ebs-sc
