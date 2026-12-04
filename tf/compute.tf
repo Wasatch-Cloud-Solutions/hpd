@@ -30,7 +30,7 @@ resource "aws_eks_access_policy_association" "admin" {
 
 resource "aws_eks_access_entry" "admin1" {
   cluster_name  = module.kube.cluster_name
-  principal_arn = "arn:aws:iam::920357261813:user/admin"
+  principal_arn = "arn:aws:iam::920357261813:role/git-ops"
   type          = "STANDARD"
 }
 
@@ -44,7 +44,7 @@ resource "aws_eks_access_policy_association" "admin1" {
     type = "cluster"
   }
 
-  depends_on = [aws_eks_access_entry.admin]
+  depends_on = [aws_eks_access_entry.admin1]
 }
 
 
